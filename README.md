@@ -43,3 +43,57 @@ Run: `python run_sql.py sql/02_rank_forecast.sql`
 | Diyas & Decor | 2 | SKU011 | Clay Diya Pack of 12 | 1,641 | INR 878,183 | 30.4 |
 | Diyas & Decor | 3 | SKU015 | Torana Door Hanging | 1,617 | INR 363,876 | 12.6 |
 | Dry Fruits | 1 | SKU006 | Almonds 500g | 1,812 | INR
+## C1: Backtest
+
+Run: `python backtest.py` (after `python forecast.py`). Origins 94, 113 and 134, forecast weeks 95-98, 114-117 and 135-138.
+`outputs/backtest.csv` has 360 rows (3 origins x 30 SKUs x 4 weeks). `make_forecast` filters to `week_no <= origin`, so no origin uses data after itself.
+
+## C2: Accuracy (MAPE, %)
+
+**Overall**
+
+| Forecast | MAPE (%) |
+|----------|----------|
+| Model (baseline x multiplier) | 8.81 |
+| No-uplift (baseline only) | 16.22 |
+
+The festive multiplier cuts the mean error from 16.22% to 8.81%, which is nearly half.
+
+**Festive vs non-festive weeks**
+
+| Week type | Rows | Model | No-uplift |
+|-----------|------|-------|-----------|
+| Festive | 150 | 10.39 | 28.17 |
+| Non-festive | 210 | 7.69 | 7.69 |
+
+All of the gain comes from festive weeks (28.17% down to 10.39%); in non-festive weeks the multiplier is 1, so both forecasts are identical.
+
+**By category**
+
+| Category | Model | No-uplift |
+|----------|-------|-----------|
+| Beverages | 7.93 | 11.05 |
+| Diyas & Decor | 10.07 | 20.11 |
+| Dry Fruits | 10.10 | 18.59 |
+| Snacks | 8.70 | 16.27 |
+| Staples | 8.17 | 9.21 |
+| Sweets | 7.92 | 22.10 |
+
+The model's error stays between 7.9% and 10.1% in every category; the gain is largest for Sweets (22.10 to 7.92) and Diyas & Decor (20.11 to 10.07) and smallest for Staples (9.21 to 8.17). Assumption: Staples gain least because their festive uplift is small.
+
+## C3: Accuracy band
+
+Relative error e = (actual - forecast) / forecast over the 360 backtest rows; s is the sample standard deviation (n - 1).
+
+| Measure | Value |
+|---------|-------|
+| Mean error (mu) | +0.0192 |
+| Standard deviation (s) | 0.1115 |
+| Share of e within mu +/- 1s | 66.9% (empirical rule: 68%) |
+| Share of e within mu +/- 2s | 96.9% (empirical rule: 95%) |
+| Band multipliers | forecast x 0.8007 to forecast x 1.2377 |
+| Backtest actuals inside the band | 96.7% |
+
+Verdict: the errors follow the 68/95 rule closely, and the band held 96.7% of actuals, so it is usable for ordering. It is measured on the same 360 rows it was built from, so out-of-sample coverage may be a little lower (Assumption).
+
+Band for the 4-week cluster forecast (sum of the SKU-level bands): lower 70,225 units, forecast 87,707 units, upper 108,558 units. `lower_units` and `upper_units` are in `outputs/forecast_next4w.csv`.
