@@ -1,4 +1,7 @@
+
 # Capstone-1-Zepto-SureshMalav
+
+
 ## Run order
 
 Run every command from the repository root. Needs Python 3 with pandas and NumPy (`pip install pandas numpy`).
@@ -15,6 +18,8 @@ Run every command from the repository root. Needs Python 3 with pandas and NumPy
 | 8 | `python ai/d2_proofs.py` | prints the D2 proofs and the draft vs corrected uplift |
 
 `backtest.py` must run after `forecast.py`, because `forecast.py` rewrites forecast_next4w.csv and the band columns are added afterwards.
+
+
 ## A3: Data-quality log
 
 | # | Rule | Rows affected | Check that proves the fix |
@@ -32,6 +37,8 @@ Distinct sku_id: 96 -> 96 (after rule 1) -> 33 (after rule 2).
 - **Do I need this column?** Yes. units_sold is the demand signal every forecast is built on.
 - **What does a blank mean?** The sale was not recorded. It does not mean zero sales.
 - **Would filling it invent information?** Yes. Filling it with 0 or an average would create sales that were never recorded. Blanks stay blank, and weekly_units uses the average of the non-blank days (R1).
+
+
 ## B2: Forecast at origin 144 (weeks 145 to 148)
 
 Run: `python forecast.py` writes `outputs/forecast_next4w.csv` (120 rows = 30 SKUs x 4 weeks).
@@ -58,7 +65,20 @@ Run: `python run_sql.py sql/02_rank_forecast.sql`
 | Diyas & Decor | 1 | SKU012 | Rangoli Colour Set | 2,231 | INR 1,070,670 | 37.1 |
 | Diyas & Decor | 2 | SKU011 | Clay Diya Pack of 12 | 1,641 | INR 878,183 | 30.4 |
 | Diyas & Decor | 3 | SKU015 | Torana Door Hanging | 1,617 | INR 363,876 | 12.6 |
-| Dry Fruits | 1 | SKU006 | Almonds 500g | 1,812 | INR
+| Dry Fruits | 1 | SKU006 | Almonds 500g | 1,812 | INR 1,938,768 | 24.5 |
+| Dry Fruits | 2 | SKU007 | Cashews 500g | 1,830 | INR 1,894,293 | 23.9 |
+| Dry Fruits | 3 | SKU008 | Raisins 500g | 1,749 | INR 1,609,152 | 20.3 |
+| Snacks | 1 | SKU016 | Namkeen Mix 400g | 6,054 | INR 1,119,986 | 36.6 |
+| Snacks | 2 | SKU020 | Masala Peanuts 200g | 3,287 | INR 591,581 | 19.4 |
+| Snacks | 3 | SKU018 | Chakli 250g | 4,531 | INR 475,725 | 15.6 |
+| Staples | 1 | SKU029 | Sugar 1kg | 5,475 | INR 3,449,487 | 28.4 |
+| Staples | 2 | SKU026 | Sunflower Oil 1L | 3,447 | INR 2,982,038 | 24.6 |
+| Staples | 3 | SKU030 | Ghee 500ml | 4,818 | INR 2,794,611 | 23.0 |
+| Sweets | 1 | SKU005 | Rasgulla Tin 1kg | 2,345 | INR 1,582,579 | 27.9 |
+| Sweets | 2 | SKU004 | Motichoor Ladoo 500g | 2,830 | INR 1,273,620 | 22.5 |
+| Sweets | 3 | SKU002 | Soan Papdi 500g | 1,520 | INR 1,254,076 | 22.1 |
+
+
 ## C1: Backtest
 
 Run: `python backtest.py` (after `python forecast.py`). Origins 94, 113 and 134, forecast weeks 95-98, 114-117 and 135-138.
