@@ -14,9 +14,42 @@ Run every command from the repository root. Needs Python 3 with pandas and NumPy
 | 5 | `python forecast.py` | outputs/forecast_next4w.csv (B1, B2) |
 | 6 | `python run_sql.py sql/02_rank_forecast.sql` | prints the B3 ranking table |
 | 7 | `python backtest.py` | outputs/backtest.csv, adds lower_units and upper_units to forecast_next4w.csv (C1 to C3) |
-| 8 | `python ai/d2_proofs.py` | prints the D2 proofs and the draft vs corrected uplift |
+| 8 | `python run_sql.py sql/03_cold_start.sql` | prints the SKUs with fewer than 4 non-festive weeks (E3a) |
+| 9 | `python cold_start.py` | outputs/forecast_cold_start.csv (E3b to E3d) |
+| 10 | `python memo_figures.py` | prints the figures used in docs/decision_memo.md (E1) |
+| 11 | `python ai/d2_proofs.py` | prints the D2 proofs and the draft vs corrected uplift |
 
 `backtest.py` must run after `forecast.py`, because `forecast.py` rewrites forecast_next4w.csv and the band columns are added afterwards.
+
+## Script output
+
+`python clean_data.py`
+```
+Raw: rows=30374, distinct sku_id=96
+Rule 1 (drop duplicates): rows=30324, distinct sku_id=96
+Rule 2 (clean sku_id): rows=30324, distinct sku_id=33
+Rule 3 (price_inr): rows=30324, distinct sku_id=33
+Rule 4 (entry errors blanked): rows=30324, distinct sku_id=33
+Values blanked by rule 4: 12
+Total blank units_sold: 254
+Saved data/clean_daily_sales.csv with 30324 rows
+```
+
+`python forecast.py`
+```
+Rows: 120
+Cluster total units: 87707
+Cluster total INR: 34970763
+Cold-start SKUs left out: ['SKU031', 'SKU032', 'SKU033']
+```
+
+`python backtest.py`
+```
+Backtest rows: 360
+C3 mu: 0.0192 | s: 0.1115
+C3 actuals inside the band: 96.7 %
+Cluster 4-week units: lower 70225 | forecast 87707 | upper 108558
+```
 
 ## A3: Data-quality log
 
