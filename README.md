@@ -1,4 +1,20 @@
 # Capstone-1-Zepto-SureshMalav
+## Run order
+
+Run every command from the repository root. Needs Python 3 with pandas and NumPy (`pip install pandas numpy`).
+
+| Step | Command | Writes |
+|------|---------|--------|
+| 1 | `python generate_data.py` | data/raw_daily_sales.csv, data/sku_master.csv, data/calendar.csv |
+| 2 | `python clean_data.py` | data/clean_daily_sales.csv (A1) |
+| 3 | `python check_a3.py` | prints the A3 proof numbers |
+| 4 | `python run_sql.py sql/01_weekly_demand.sql data/weekly_demand.csv` | data/weekly_demand.csv (A2) |
+| 5 | `python forecast.py` | outputs/forecast_next4w.csv (B1, B2) |
+| 6 | `python run_sql.py sql/02_rank_forecast.sql` | prints the B3 ranking table |
+| 7 | `python backtest.py` | outputs/backtest.csv, adds lower_units and upper_units to forecast_next4w.csv (C1 to C3) |
+| 8 | `python ai/d2_proofs.py` | prints the D2 proofs and the draft vs corrected uplift |
+
+`backtest.py` must run after `forecast.py`, because `forecast.py` rewrites forecast_next4w.csv and the band columns are added afterwards.
 ## A3: Data-quality log
 
 | # | Rule | Rows affected | Check that proves the fix |
