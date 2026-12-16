@@ -1,7 +1,6 @@
 
 # Capstone-1-Zepto-SureshMalav
 
-
 ## Run order
 
 Run every command from the repository root. Needs Python 3 with pandas and NumPy (`pip install pandas numpy`).
@@ -18,7 +17,6 @@ Run every command from the repository root. Needs Python 3 with pandas and NumPy
 | 8 | `python ai/d2_proofs.py` | prints the D2 proofs and the draft vs corrected uplift |
 
 `backtest.py` must run after `forecast.py`, because `forecast.py` rewrites forecast_next4w.csv and the band columns are added afterwards.
-
 
 ## A3: Data-quality log
 
@@ -37,7 +35,6 @@ Distinct sku_id: 96 -> 96 (after rule 1) -> 33 (after rule 2).
 - **Do I need this column?** Yes. units_sold is the demand signal every forecast is built on.
 - **What does a blank mean?** The sale was not recorded. It does not mean zero sales.
 - **Would filling it invent information?** Yes. Filling it with 0 or an average would create sales that were never recorded. Blanks stay blank, and weekly_units uses the average of the non-blank days (R1).
-
 
 ## B2: Forecast at origin 144 (weeks 145 to 148)
 
@@ -77,7 +74,6 @@ Run: `python run_sql.py sql/02_rank_forecast.sql`
 | Sweets | 1 | SKU005 | Rasgulla Tin 1kg | 2,345 | INR 1,582,579 | 27.9 |
 | Sweets | 2 | SKU004 | Motichoor Ladoo 500g | 2,830 | INR 1,273,620 | 22.5 |
 | Sweets | 3 | SKU002 | Soan Papdi 500g | 1,520 | INR 1,254,076 | 22.1 |
-
 
 ## C1: Backtest
 
@@ -171,3 +167,31 @@ Mean ape: 14.72%, against 10.39% for the main model in festive weeks (C2). Five 
 | SKU033 | 2 | 304.5 | 43.13 | 244.7 to 364.3 |
 
 Trust these three forecasts much less than the 30 main SKUs. Each baseline rests on n = 2 non-festive weeks, while the main SKUs need at least 4 weeks and have a backtested MAPE of 8.81%. The Navratri check showed a mean ape of 14.72%, and five of six predictions came in below actual. With n = 2, a t-multiplier (12.71 rather than 1.96) would make each interval about 6.5 times wider, so these intervals are optimistic.
+
+## Model card
+
+**What is forecast.** Weekly units and INR value for 30 SKUs of one Mumbai dark-store cluster, for weeks 145 to 148 (6 Oct to 2 Nov 2025), from origin week 144. SKU031 to SKU033 are handled separately (E3).
+
+**Data.** Synthetic daily sales (not Zepto data), 2 Jan 2023 to 5 Oct 2025 (144 weeks), 30,324 rows after cleaning, 33 SKUs.
+
+**Method.**
+1. Weekly units = 7 x average of non-blank daily units (R1).
+2. Baseline = mean of the SKU's non-festive weeks among the last 12 weeks, at least 4 weeks needed (R2).
+3. Festive ratio = festive-week units / baseline for that week (R3).
+4. Multiplier = mean ratio per category and festival label, using weeks up to the origin only (R4).
+5. Forecast = baseline x multiplier (1 in non-festive weeks) (R5).
+
+**Accuracy bounds** (backtest, origins 94, 113, 134; 360 rows).
+- MAPE 8.81% against 16.22% for baseline alone; festive weeks 10.39% against 28.17%; non-festive 7.69% for both.
+- Relative error: mean +0.0192, s 0.1115. Band = forecast x 0.8007 to x 1.2377; 96.7% of backtest actuals fell inside.
+- Cluster band for weeks 145 to 148: 70,225 to 108,558 units around 87,707.
+
+**Drift risks** (re-fit when triggered).
+1. Accuracy: average ape of the latest 4 weeks above 1.5 x the backtest average (above 13.2%).
+2. Band coverage: share of the latest 4 weeks' actuals outside the band above 10% (backtest: 3.3%).
+3. New SKUs: cold-start SKUs above 10% of all SKUs (now 3 of 33, 9.1%).
+
+**Limitations.**
+1. The data is synthetic.
+2. Each festival has only two or three past occurrences, so multipliers are averages of few points.
+3. The band is measured on the same 360 rows that built it, and does not cover the cold-start SKUs (n = 2).
