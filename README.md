@@ -133,3 +133,41 @@ Relative error e = (actual - forecast) / forecast over the 360 backtest rows; s 
 Verdict: the errors follow the 68/95 rule closely, and the band held 96.7% of actuals, so it is usable for ordering. It is measured on the same 360 rows it was built from, so out-of-sample coverage may be a little lower (Assumption).
 
 Band for the 4-week cluster forecast (sum of the SKU-level bands): lower 70,225 units, forecast 87,707 units, upper 108,558 units. `lower_units` and `upper_units` are in `outputs/forecast_next4w.csv`.
+
+## E3: Cold-start SKUs (SKU031 to SKU033)
+
+**(a)** `sql/03_cold_start.sql` lists every SKU with fewer than 4 non-festive weeks in weeks 133 to 144: SKU031, SKU032 and SKU033, each with n = 2 (weeks 141 and 142; weeks 143 and 144 are Navratri).
+
+**(b)** `python cold_start.py` writes `outputs/forecast_cold_start.csv` (12 rows). Baseline = mean of the SKU's own non-festive weeks; multiplier = the category multiplier from Part B at origin 144.
+
+| sku_id | 4-week forecast units | 4-week value |
+|--------|-----------------------|--------------|
+| SKU031 | 3,550 | INR 2,218,611 |
+| SKU032 | 2,927 | INR 1,405,086 |
+| SKU033 | 2,271 | INR 420,069 |
+| Total | 8,748 | INR 4,043,766 |
+
+This total is not part of the cluster figure for the 30 main SKUs.
+
+**(c) Reality check on Navratri weeks 143 and 144** (predicted = own baseline x category Navratri multiplier)
+
+| sku_id | week_no | baseline | Navratri multiplier | predicted | actual | ape (%) |
+|--------|---------|----------|---------------------|-----------|--------|---------|
+| SKU031 | 143 | 613.0 | 1.25 | 764.78 | 886 | 13.68 |
+| SKU031 | 144 | 613.0 | 1.25 | 764.78 | 718 | 6.51 |
+| SKU032 | 143 | 505.5 | 1.25 | 630.66 | 804 | 21.56 |
+| SKU032 | 144 | 505.5 | 1.25 | 630.66 | 791 | 20.27 |
+| SKU033 | 143 | 304.5 | 1.11 | 337.40 | 409 | 17.51 |
+| SKU033 | 144 | 304.5 | 1.11 | 337.40 | 370 | 8.81 |
+
+Mean ape: 14.72%, against 10.39% for the main model in festive weeks (C2). Five of the six predictions are below the actual. The category multipliers already include weeks 143 and 144 of the 30 main SKUs, so this check is not fully out-of-sample and the 14.72% is likely a little optimistic.
+
+**(d) Baseline interval** = baseline +/- 1.96 x (SD / sqrt(n)), sample SD (n - 1).
+
+| sku_id | n | baseline | SD | interval |
+|--------|---|----------|----|----------|
+| SKU031 | 2 | 613.0 | 59.40 | 530.7 to 695.3 |
+| SKU032 | 2 | 505.5 | 84.15 | 388.9 to 622.1 |
+| SKU033 | 2 | 304.5 | 43.13 | 244.7 to 364.3 |
+
+Trust these three forecasts much less than the 30 main SKUs. Each baseline rests on n = 2 non-festive weeks, while the main SKUs need at least 4 weeks and have a backtested MAPE of 8.81%. The Navratri check showed a mean ape of 14.72%, and five of six predictions came in below actual. With n = 2, a t-multiplier (12.71 rather than 1.96) would make each interval about 6.5 times wider, so these intervals are optimistic.
